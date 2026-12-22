@@ -168,12 +168,12 @@ local Library do
 
     local Themes = {
         ["Preset"] = {
-            ["Background"] = FromRGB(16, 18, 18),
-            ["Inline"] = FromRGB(21, 24, 24),
-            ["Element"] = FromRGB(30, 34, 34),
-            ["Accent"] = FromRGB(255, 255, 255),
-            ["Border"] = FromRGB(30, 34, 34),
-            ["Border 2"] = FromRGB(56, 62, 62)
+            ["Background"] = FromRGB(13, 13, 21),
+            ["Inline"] = FromRGB(16, 16, 25),
+            ["Element"] = FromRGB(35, 35, 54),
+            ["Accent"] = FromRGB(43, 112, 228),
+            ["Border"] = FromRGB(30, 30, 44),
+            ["Border 2"] = FromRGB(42, 42, 61)
         }
     }
 
@@ -1302,7 +1302,7 @@ end
                     Parent = Data.Parent.Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = "-",
                     AutoButtonColor = false,
@@ -1398,7 +1398,7 @@ end
                     Parent = Items["Inline"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = "Hold",
                     AutoButtonColor = false,
@@ -1413,7 +1413,7 @@ end
                     Parent = Items["Inline"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = "Always",
                     AutoButtonColor = false,
@@ -1507,7 +1507,7 @@ end
                     if Index == Mode then
                         Value:Tween(nil, {TextColor3 = FromRGB(255, 255, 255)})
                     else
-                        Value:Tween(nil, {TextColor3 = FromRGB(100, 100, 100)})
+                        Value:Tween(nil, {TextColor3 = FromRGB(139, 139, 163)})
                     end
                 end
 
@@ -1931,7 +1931,7 @@ Library.Window = function(self, Data)
             BorderColor3 = FromRGB(0, 0, 0),
             Size = UDim2New(0, 40, 0, 40),
             BorderSizePixel = 0,
-            BackgroundColor3 = FromRGB(207, 207, 207)
+            BackgroundColor3 = FromRGB(43, 112, 228)
         })
         
         Instances:Create("UICorner", {
@@ -1960,6 +1960,7 @@ Library.Window = function(self, Data)
             Size = UDim2New(1, -10, 1, -10),
             BorderSizePixel = 0,
             TextSize = 22,
+            TextColor3 = FromRGB(255, 255, 255),
             BackgroundColor3 = FromRGB(255, 255, 255)
         })
 
@@ -2180,7 +2181,7 @@ end
                 Items["Icon"] = Instances:Create("ImageLabel", {
                     Parent = Items["Inactive"].Instance,
                     Name = "\0",
-                    ImageColor3 = FromRGB(100, 100, 100),
+                    ImageColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     AnchorPoint = Vector2New(0, 0.5),
                     Image = "rbxassetid://"..Page.Icon,
@@ -2195,7 +2196,7 @@ end
                     Parent = Items["Inactive"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = Page.Name,
                     AnchorPoint = Vector2New(0, 0.5),
@@ -2304,8 +2305,8 @@ end
         Items["UIStroke"]:Tween(nil, {Transparency = 0})
     else
         Items["Inactive"]:Tween(nil, {BackgroundTransparency = 1})
-        Items["Icon"]:Tween(nil, {ImageColor3 = FromRGB(100, 100, 100)})
-        Items["Text"]:Tween(nil, {TextColor3 = FromRGB(100, 100, 100)})
+        Items["Icon"]:Tween(nil, {ImageColor3 = FromRGB(139, 139, 163)})
+        Items["Text"]:Tween(nil, {TextColor3 = FromRGB(139, 139, 163)})
         Items["UIStroke"]:Tween(nil, {Transparency = 1})
     end
 
@@ -2454,7 +2455,7 @@ local NewColumn = Instances:Create("ScrollingFrame", {
         Items["Inactive"]:Tween(nil, {TextColor3 = Library.Theme.Accent})
     else
         Items["Inactive"]:Tween(nil, {BackgroundTransparency = 1, TextTransparency = 0.5})
-        Items["Inactive"]:Tween(nil, {TextColor3 = FromRGB(100, 100, 100)})
+        Items["Inactive"]:Tween(nil, {TextColor3 = FromRGB(139, 139, 163)})
     end
 end
 
@@ -2511,7 +2512,7 @@ Library.Pages.Section = function(self, Data)
         Items["Icon"] = Instances:Create("ImageLabel", {
             Parent = Items["Section"].Instance,
             Name = "\0",
-            ImageColor3 = FromRGB(100, 100, 100),
+            ImageColor3 = FromRGB(139, 139, 163),
             BorderColor3 = FromRGB(0, 0, 0),
             Image = "rbxassetid://"..Section.Icon,
             BackgroundTransparency = 1,
@@ -2531,7 +2532,7 @@ Library.Pages.Section = function(self, Data)
             Parent = Items["Section"].Instance,
             Name = "\0",
             FontFace = Library.Font,
-            TextColor3 = FromRGB(100, 100, 100),
+            TextColor3 = FromRGB(255, 255, 255),
             BorderColor3 = FromRGB(0, 0, 0),
             Text = Section.Name,
             Size = UDim2New(0, 0, 0, 15),
@@ -2604,7 +2605,7 @@ end
                     Parent = Items["Toggle"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = Toggle.Name,
                     AnchorPoint = Vector2New(0, 0.5),
@@ -2623,8 +2624,8 @@ end
                     BorderColor3 = FromRGB(0, 0, 0),
                     AnchorPoint = Vector2New(1, 0),
                     BackgroundTransparency = 1,
-                    Position = UDim2New(1, 0, 0, 0),
-                    Size = UDim2New(0, 14, 0, 14),
+                    Position = UDim2New(1, 0, 0.5, 0),
+                    Size = UDim2New(0, 40, 0, 21),
                     BorderSizePixel = 0,
                     BackgroundColor3 = FromRGB(30, 33, 33)
                 })  Items["Indicator"]:AddToTheme({BackgroundColor3 = "Element"})
@@ -2634,21 +2635,23 @@ end
                     Name = "\0",
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                     Color = FromRGB(56, 62, 62),
-                    Thickness = 2
+                    Thickness = 1
                 }):AddToTheme({Color = "Border 2"})
                 
                 Instances:Create("UICorner", {
                     Parent = Items["Indicator"].Instance,
                     Name = "\0",
-                    CornerRadius = UDimNew(0, 4)
+                    CornerRadius = UDimNew(1, 0)
                 })
                 
                 Items["Inline"] = Instances:Create("Frame", {
                     Parent = Items["Indicator"].Instance,
                     Name = "\0",
+                    AnchorPoint = Vector2New(0.5, 0.5),
+                    Position = UDim2New(0.5, 0, 0.5, 0),
                     BackgroundTransparency = 1,
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(1, 0, 1, 0),
+                    Size = UDim2New(1, -4, 1, -4),
                     BorderSizePixel = 0,
                     BackgroundColor3 = FromRGB(255, 255, 255)
                 })  Items["Inline"]:AddToTheme({BackgroundColor3 = "Accent"})
@@ -2662,7 +2665,7 @@ end
                 Items["CheckImage"] = Instances:Create("ImageLabel", {
                     Parent = Items["Inline"].Instance,
                     Name = "\0",
-                    ImageColor3 = FromRGB(0, 0, 0),
+                    ImageColor3 = FromRGB(255, 255, 255),
                     BorderColor3 = FromRGB(0, 0, 0),
                     AnchorPoint = Vector2New(0.5, 0.5),
                     Image = "rbxassetid://132128200461292",
@@ -2712,7 +2715,7 @@ end
                 else
                     Items["Inline"]:Tween(nil,  {BackgroundTransparency = 1})
                     Items["CheckImage"]:Tween(nil, {ImageTransparency = 1})
-                    Items["Text"]:Tween(nil, {TextColor3 = FromRGB(100, 100, 100)})
+                    Items["Text"]:Tween(nil, {TextColor3 = FromRGB(139, 139, 163)})
                 end
 
                 if Toggle.Callback then 
@@ -2846,7 +2849,7 @@ Library.Sections.Button = function(self, Data)
         Items["Button"]:ChangeItemTheme({BackgroundColor3 = "Accent"})
         Items["Button"]:Tween(nil, {
             BackgroundColor3 = Library.Theme.Accent, 
-            TextColor3 = FromRGB(0, 0, 0)
+            TextColor3 = FromRGB(255, 255, 255)
         })
 
         task.wait(0.1)
@@ -2926,7 +2929,7 @@ end
                     Parent = Items["Slider"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = "",
                     AnchorPoint = Vector2New(1, 0),
@@ -2977,10 +2980,11 @@ end
                     Parent = Items["Accent"].Instance,
                     Name = "\0",
                     AnchorPoint = Vector2New(1, 0.5),
-                    Position = UDim2New(1, 5, 0.5, 0),
+                    Position = UDim2New(1, 3, 0.5, 0),
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(0, 8, 0, 8),
+                    Size = UDim2New(0, 10, 0, 10),
                     BorderSizePixel = 0,
+                    ZIndex = 3,
                     BackgroundColor3 = FromRGB(255, 255, 255)
                 })  Items["Circle"]:AddToTheme({BackgroundColor3 = "Accent"})
                 
@@ -2993,7 +2997,7 @@ end
                 Instances:Create("UIGradient", {
                     Parent = Items["Accent"].Instance,
                     Name = "\0",
-                    Color = RGBSequence{RGBSequenceKeypoint(0, FromRGB(180, 180, 180)), RGBSequenceKeypoint(1, FromRGB(255, 255, 255))}
+                    Color = RGBSequence{RGBSequenceKeypoint(0, FromRGB(79, 141, 255)), RGBSequenceKeypoint(1, FromRGB(43, 112, 228))}
                 })                
             end
 
@@ -3162,7 +3166,7 @@ end
                     Parent = Items["RealDropdown"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = "...",
                     AnchorPoint = Vector2New(0, 0.5),
@@ -3179,7 +3183,7 @@ end
                 Items["Icon"] = Instances:Create("ImageLabel", {
                     Parent = Items["RealDropdown"].Instance,
                     Name = "\0",
-                    ImageColor3 = FromRGB(100, 100, 100),
+                    ImageColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     AnchorPoint = Vector2New(1, 0.5),
                     Image = "rbxassetid://135448248851234",
@@ -3373,7 +3377,7 @@ end
                     Parent = Items["Holder"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = Option,
                     AutoButtonColor = false,
@@ -3395,7 +3399,7 @@ end
                     if Value == "Active" then
                         OptionData.Button:Tween(nil, {BackgroundTransparency = 0, TextColor3 = FromRGB(0, 0, 0)})
                     else
-                        OptionData.Button:Tween(nil, {BackgroundTransparency = 1, TextColor3 = FromRGB(100, 100, 100)})
+                        OptionData.Button:Tween(nil, {BackgroundTransparency = 1, TextColor3 = FromRGB(139, 139, 163)})
                     end
                 end
 
@@ -3536,7 +3540,7 @@ end
                     Parent = Items["Label"].Instance,
                     Name = "\0",
                     FontFace = Library.Font,
-                    TextColor3 = FromRGB(100, 100, 100),
+                    TextColor3 = FromRGB(139, 139, 163),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Text = Label.Name,
                     AnchorPoint = Vector2New(0, 0.5),
@@ -3676,7 +3680,7 @@ end
                     Size = UDim2New(1, 0, 1, 0),
                     ClipsDescendants = true,
                     BorderSizePixel = 0,
-                    PlaceholderColor3 = FromRGB(100, 100, 100),
+                    PlaceholderColor3 = FromRGB(139, 139, 163),
                     TextXAlignment = Enum.TextXAlignment.Left,
                     PlaceholderText = Textbox.Placeholder,
                     TextSize = 14,
