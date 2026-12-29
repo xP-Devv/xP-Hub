@@ -1,461 +1,70 @@
---!nocheck
---[[
-    xP UI Library - Versão de Teste
-    Inspirada no estilo Obsidian / Linoria
-    Elementos: Toggle, Checkbox, Slider, Dropdown, Button, Input, Label, Divider
-]]
+-- Exemplo de teste — carrega a biblioteca do repositório e monta a UI
+local repo = "https://raw.githubusercontent.com/xP-Devv/xP-Hub/refs/heads/main/"
+local Library = loadstring(game:HttpGet(repo .. "xPUILibrary.lua"))()
 
-local TweenService     = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local CoreGui          = game:GetService("CoreGui")
+local Window = Library:CreateWindow({
+    Title  = "xP UI - Teste",
+    Footer = "v1.0 | Test Build",
+    Size   = UDim2.fromOffset(620, 470),
+    Position = UDim2.fromScale(0.5, 0.5),
+})
 
-local Library = {
-    Scheme = {
-        Main      = Color3.fromRGB(28, 28, 32),
-        Secondary = Color3.fromRGB(38, 38, 44),
-        Tabbar    = Color3.fromRGB(22, 22, 26),
-        Accent    = Color3.fromRGB(70, 130, 255),
-        Text      = Color3.fromRGB(235, 235, 240),
-        SubText   = Color3.fromRGB(160, 160, 170),
-        Border    = Color3.fromRGB(52, 52, 60),
-        Red       = Color3.fromRGB(240, 80, 80),
-        Font      = Enum.Font.GothamMedium,
-    },
-    Options = {},
-    Toggles = {},
-    Unloaded = false,
-    _unloadCallbacks = {},
-}
+local MainTab = Window:AddTab("Principal")
+local LeftGB  = Window:AddLeftGroupbox("Controles")
+local RightGB = Window:AddRightGroupbox("Ajustes")
 
-getgenv().xPLibrary = Library
-getgenv().Options   = Library.Options
-getgenv().Toggles   = Library.Toggles
+LeftGB:AddToggle("TestToggle", {
+    Text = "Ativar função de teste",
+    Default = false,
+    Callback = function(v)
+        print("[Teste] Toggle:", v)
+        Library:Notify({ Title = "Toggle", Description = "Estado: " .. tostring(v), Time = 3 })
+    end,
+})
 
--- Helpers
-local function Make(class, props)
-    local o = Instance.new(class)
-    for k, v in pairs(props) do
-        if k ~= "Parent" then o[k] = v end
-    end
-    if props.Parent then o.Parent = props.Parent end
-    return o
-end
+LeftGB:AddCheckbox("TestCheck", {
+    Text = "Modo seguro",
+    Default = true,
+    Callback = function(v) print("[Teste] Checkbox:", v) end,
+})
 
-local function Corner(parent, r)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, r or 6)
-    c.Parent = parent
-    return c
-end
+LeftGB:AddSlider("TestSlider", {
+    Text = "Velocidade",
+    Min = 0, Max = 100, Default = 50,
+    Rounding = 0, Suffix = "%",
+    Callback = function(v) print("[Teste] Slider:", v) end,
+})
 
-local function Stroke(parent, color)
-    local s = Instance.new("UIStroke")
-    s.Color = color or Library.Scheme.Border
-    s.Thickness = 1
-    s.Parent = parent
-    return s
-end
+LeftGB:AddDropdown("TestDrop", {
+    Text = "Escolha uma opção",
+    Values = { "Opção A", "Opção B", "Opção C" },
+    Default = "Opção A",
+    Callback = function(v) print("[Teste] Dropdown:", v) end,
+})
 
-local function GetRootGui()
-    local ok = pcall(function() return CoreGui:GetFullName() end)
-    return ok and CoreGui or game:GetService("PlayerGui")
-end
+LeftGB:AddDivider()
 
-local function NewScreenGui(name)
-    local parent = GetRootGui()
-    local old = parent:FindFirstChild(name)
-    if old then old:Destroy() end
-    return Make("ScreenGui", {
-        Name = name,
-        ResetOnSpawn = false,
-        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        IgnoreGuiInset = true,
-        Parent = parent,
-    })
-end
+LeftGB:AddButton({
+    Text = "Executar ação de teste",
+    Func = function()
+        print("[Teste] Botão clicado!")
+        Library:Notify({ Title = "Sucesso", Description = "Botão de teste clicado.", Time = 4 })
+    end,
+})
 
--- Notificações
-local NotifyContainer
-local function EnsureNotify(gui)
-    if NotifyContainer and NotifyContainer.Parent then return NotifyContainer end
-    NotifyContainer = Make("Frame", {
-        Parent = gui,
-        Name = "Notifications",
-        BackgroundTransparency = 1,
-        Position = UDim2.new(1, -260, 0, 16),
-        Size = UDim2.new(0, 244, 1, -32),
-        BorderSizePixel = 0,
-    })
-    Make("UIListLayout", {
-        Parent = NotifyContainer,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-    })
-    return NotifyContainer
-end
+LeftGB:AddLabel("Status: Library carregada ✅", true)
 
-function Library:Notify(opts)
-    opts = opts or {}
-    local c = EnsureNotify(self._gui)
-    if not c then return end
-    local card = Make("Frame", {
-        Parent = c,
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = self.Scheme.Secondary,
-        BorderSizePixel = 0,
-    })
-    Corner(card); Stroke(card)
-    Make("TextLabel", {
-        Parent = card, Text = opts.Title or "Notificação",
-        Font = self.Scheme.Font, TextSize = 14, TextColor3 = self.Scheme.Text,
-        BackgroundTransparency = 1, Position = UDim2.new(0, 12, 0, 8),
-        Size = UDim2.new(1, -24, 0, 18), TextXAlignment = Enum.TextXAlignment.Left,
-    })
-    Make("TextLabel", {
-        Parent = card, Text = opts.Description or "",
-        Font = self.Scheme.Font, TextSize = 12, TextColor3 = self.Scheme.SubText,
-        BackgroundTransparency = 1, Position = UDim2.new(0, 12, 0, 28),
-        Size = UDim2.new(1, -24, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-    })
-    card.Size = UDim2.new(1, 0, 0, (opts.Description and #opts.Description > 0) and 60 or 40)
-    task.delay(opts.Time or 4, function()
-        if card and card.Parent then
-            TweenService:Create(card, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
-            task.wait(0.32); card:Destroy()
-        end
-    end)
-end
+RightGB:AddToggle("TestFly", {
+    Text = "Fly (exemplo)",
+    Default = false,
+    Callback = function(v) print("[Teste] Fly:", v) end,
+})
 
--- Window
-local Window = {}
-Window.__index = Window
+RightGB:AddButton({
+    Text = "Mostrar notificação",
+    Func = function()
+        Library:Notify({ Title = "Notificação", Description = "Está funcionando!", Time = 5 })
+    end,
+})
 
-function Library:CreateWindow(opts)
-    opts = opts or {}
-    local gui = NewScreenGui("xPTestUI")
-    self._gui = gui
-
-    local main = Make("Frame", {
-        Parent = gui, Name = "Main",
-        Size = opts.Size or UDim2.fromOffset(620, 470),
-        Position = opts.Position or UDim2.fromScale(0.5, 0.5),
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        BackgroundColor3 = self.Scheme.Main,
-        BorderSizePixel = 0,
-    })
-    Corner(main); Stroke(main)
-
-    -- Title bar
-    local titleBar = Make("Frame", {
-        Parent = main, Size = UDim2.new(1, 0, 0, 40),
-        BackgroundTransparency = 1,
-    })
-    Make("TextLabel", {
-        Parent = titleBar, Text = opts.Title or "xP UI",
-        Font = self.Scheme.Font, TextSize = 16, TextColor3 = self.Scheme.Text,
-        BackgroundTransparency = 1, Position = UDim2.new(0, 16, 0, 0),
-        Size = UDim2.new(1, -60, 1, 0), TextXAlignment = Enum.TextXAlignment.Left,
-    })
-    local closeBtn = Make("TextButton", {
-        Parent = titleBar, Text = "×", Font = self.Scheme.Font,
-        TextSize = 22, TextColor3 = self.Scheme.SubText,
-        BackgroundTransparency = 1, Size = UDim2.new(0, 32, 0, 32),
-        Position = UDim2.new(1, -40, 0.5, -16),
-    })
-    closeBtn.MouseButton1Click:Connect(function() main.Visible = false end)
-
-    -- Tabbar
-    local tabBar = Make("Frame", {
-        Parent = main, Size = UDim2.new(0, 150, 1, -40),
-        Position = UDim2.new(0, 0, 0, 40),
-        BackgroundColor3 = self.Scheme.Tabbar,
-        BorderSizePixel = 0,
-    })
-    local tabList = Make("ScrollingFrame", {
-        Parent = tabBar, Size = UDim2.new(1, 0, 1, 0),
-        BackgroundTransparency = 1, BorderSizePixel = 0,
-        ScrollBarThickness = 0, CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-    })
-    Make("UIPadding", { Parent = tabList, PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
-    Make("UIListLayout", { Parent = tabList, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) })
-
-    -- Content
-    local content = Make("Frame", {
-        Parent = main, Size = UDim2.new(1, -158, 1, -48),
-        Position = UDim2.new(0, 156, 0, 44),
-        BackgroundTransparency = 1,
-    })
-
-    -- Footer
-    Make("TextLabel", {
-        Parent = main, Text = opts.Footer or "xP Library",
-        Font = self.Scheme.Font, TextSize = 11, TextColor3 = self.Scheme.SubText,
-        BackgroundTransparency = 1, Position = UDim2.new(0, 16, 1, -24),
-        Size = UDim2.new(1, -32, 0, 20), TextXAlignment = Enum.TextXAlignment.Left,
-    })
-
-    -- Drag
-    local dragging, dragStart, startPos
-    titleBar.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            dragging = true; dragStart = i.Position; startPos = main.Position
-            i.Changed:Connect(function()
-                if i.UserInputState == Enum.UserInputState.End then dragging = false end
-            end)
-        end
-    end)
-    UserInputService.InputChanged:Connect(function(i)
-        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-            local d = i.Position - dragStart
-            main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X,
-                                       startPos.Y.Scale, startPos.Y.Offset + d.Y)
-        end
-    end)
-
-    local win = setmetatable({ Main = main, GUI = gui, Tabs = {}, TabList = tabList, Content = content, TitleBar = titleBar }, Window)
-    Library.Window = win
-    return win
-end
-
-function Window:SelectTab(tab)
-    self.CurrentTab = tab
-    for _, t in pairs(self.Tabs) do
-        t.Page.Visible = (t == tab)
-        t.Button.TextColor3 = (t == tab) and Library.Scheme.Text or Library.Scheme.SubText
-        t.Button.BackgroundTransparency = (t == tab) and 0 or 1
-    end
-end
-
-function Window:AddTab(name)
-    local btn = Make("TextButton", {
-        Parent = self.TabList, Text = "  " .. name,
-        Font = Library.Scheme.Font, TextSize = 13,
-        TextColor3 = Library.Scheme.SubText,
-        BackgroundColor3 = Library.Scheme.Secondary,
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 32),
-        TextXAlignment = Enum.TextXAlignment.Left,
-        AutoButtonColor = false,
-    })
-    Corner(btn)
-
-    local page = Make("ScrollingFrame", {
-        Parent = self.Content, Size = UDim2.new(1, 0, 1, 0),
-        BackgroundTransparency = 1, BorderSizePixel = 0,
-        ScrollBarThickness = 4, CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false,
-    })
-    Make("UIListLayout", { Parent = page, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) })
-
-    local tab = { Button = btn, Page = page, Name = name }
-    btn.MouseButton1Click:Connect(function() self:SelectTab(tab) end)
-    self.Tabs[name] = tab
-    if not self.CurrentTab then self:SelectTab(tab) end
-    return tab
-end
-
--- Groupbox
-local Groupbox = {}
-Groupbox.__index = Groupbox
-
-function Window:_SetupSplit(tab)
-    if tab._split then return end
-    tab._split = true
-    tab._left = Make("Frame", { Parent = tab.Page, Size = UDim2.new(0.5, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1 })
-    Make("UIListLayout", { Parent = tab._left, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) })
-    tab._right = Make("Frame", { Parent = tab.Page, Size = UDim2.new(0.5, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2, Position = UDim2.new(0.5, 5, 0, 0) })
-    Make("UIListLayout", { Parent = tab._right, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) })
-end
-
-function Window:_AddGroupbox(tab, name, side)
-    self:_SetupSplit(tab)
-    local parent = (side == "right") and tab._right or tab._left
-    local group = Make("Frame", {
-        Parent = parent, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Library.Scheme.Secondary, BorderSizePixel = 0,
-        LayoutOrder = #parent:GetChildren(),
-    })
-    Corner(group); Stroke(group)
-    Make("TextLabel", {
-        Parent = group, Text = name, Font = Library.Scheme.Font,
-        TextSize = 14, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1,
-        Size = UDim2.new(1, -24, 0, 34), Position = UDim2.new(0, 12, 0, 0),
-        TextXAlignment = Enum.TextXAlignment.Left,
-    })
-    local body = Make("Frame", {
-        Parent = group, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 34),
-    })
-    Make("UIListLayout", { Parent = body, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) })
-    Make("UIPadding", { Parent = body, PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
-    return setmetatable({ Frame = group, Body = body, Name = name }, Groupbox)
-end
-
-function Window:AddLeftGroupbox(name) return self:_AddGroupbox(self.CurrentTab, name, "left") end
-function Window:AddRightGroupbox(name) return self:_AddGroupbox(self.CurrentTab, name, "right") end
-
--- Elements
-local function ElementFrame(parent, order)
-    return Make("Frame", { Parent = parent, Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = order or #parent:GetChildren() })
-end
-
--- Toggle
-function Groupbox:AddToggle(idx, opts)
-    opts = opts or {}
-    local frame = ElementFrame(self.Body)
-    local value = opts.Default or false
-    local function draw()
-        frame:ClearAllChildren()
-        Make("TextLabel", { Parent = frame, Text = opts.Text or "Toggle", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Size = UDim2.new(1, -44, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
-        local box = Make("Frame", { Parent = frame, Size = UDim2.new(0, 36, 0, 18), Position = UDim2.new(1, -36, 0.5, -9), BackgroundColor3 = value and Library.Scheme.Accent or Library.Scheme.Border, BorderSizePixel = 0 })
-        Corner(box, 9)
-        local knob = Make("Frame", { Parent = box, Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(value and 1 or 0, value and -16 or 2, 0.5, -7), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 })
-        Corner(knob, 7)
-    end
-    draw()
-    local btn = Make("TextButton", { Parent = frame, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = "" })
-    local obj = { Value = value, _onChanged = {} }
-    function obj:SetValue(v)
-        v = not not v; if value == v then return end
-        value = v; self.Value = v; draw()
-        if opts.Callback then pcall(opts.Callback, v) end
-        for _, cb in ipairs(self._onChanged) do pcall(cb, v) end
-    end
-    function obj:OnChanged(cb) table.insert(self._onChanged, cb); return self end
-    btn.MouseButton1Click:Connect(function() obj:SetValue(not value) end)
-    Library.Toggles[idx] = obj; Library.Options[idx] = obj
-    return obj
-end
-
--- Checkbox
-function Groupbox:AddCheckbox(idx, opts)
-    opts = opts or {}
-    local frame = ElementFrame(self.Body)
-    local value = opts.Default or false
-    local function draw()
-        frame:ClearAllChildren()
-        Make("TextLabel", { Parent = frame, Text = opts.Text or "Checkbox", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Size = UDim2.new(1, -28, 1, 0), Position = UDim2.new(0, 24, 0, 0), TextXAlignment = Enum.TextXAlignment.Left })
-        local box = Make("Frame", { Parent = frame, Size = UDim2.new(0, 16, 0, 16), Position = UDim2.new(0, 0, 0.5, -8), BackgroundColor3 = value and Library.Scheme.Accent or Library.Scheme.Border, BorderSizePixel = 0 })
-        Corner(box, 3)
-        if value then Make("TextLabel", { Parent = box, Text = "✓", Font = Library.Scheme.Font, TextSize = 12, TextColor3 = Color3.new(1,1,1), BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0) }) end
-    end
-    draw()
-    local btn = Make("TextButton", { Parent = frame, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = "" })
-    local obj = { Value = value, _onChanged = {} }
-    function obj:SetValue(v)
-        v = not not v; if value == v then return end
-        value = v; self.Value = v; draw()
-        if opts.Callback then pcall(opts.Callback, v) end
-        for _, cb in ipairs(self._onChanged) do pcall(cb, v) end
-    end
-    function obj:OnChanged(cb) table.insert(self._onChanged, cb); return self end
-    btn.MouseButton1Click:Connect(function() obj:SetValue(not value) end)
-    Library.Toggles[idx] = obj; Library.Options[idx] = obj
-    return obj
-end
-
--- Slider
-function Groupbox:AddSlider(idx, opts)
-    opts = opts or {}
-    local frame = ElementFrame(self.Body); frame.Size = UDim2.new(1, 0, 0, 46)
-    local min = opts.Min or 0; local max = opts.Max or 100; local value = opts.Default or min
-    local rounding = opts.Rounding or 0
-    Make("TextLabel", { Parent = frame, Text = opts.Text or "Slider", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left })
-    local valLabel = Make("TextLabel", { Parent = frame, Text = tostring(value) .. (opts.Suffix or ""), Font = Library.Scheme.Font, TextSize = 12, TextColor3 = Library.Scheme.SubText, BackgroundTransparency = 1, Position = UDim2.new(1, -50, 0, 0), Size = UDim2.new(0, 50, 0, 18), TextXAlignment = Enum.TextXAlignment.Right })
-    local track = Make("Frame", { Parent = frame, Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 0, 26), BackgroundColor3 = Library.Scheme.Border, BorderSizePixel = 0 })
-    Corner(track, 3)
-    local fill = Make("Frame", { Parent = track, Size = UDim2.new((value - min) / (max - min), 0, 1, 0), BackgroundColor3 = Library.Scheme.Accent, BorderSizePixel = 0 })
-    Corner(fill, 3)
-    local function round(n) local m = 10 ^ rounding; return math.floor(n * m + 0.5) / m end
-    local obj = { Value = value, _onChanged = {} }
-    function obj:SetValue(v)
-        v = math.clamp(v, min, max); v = round(v); if value == v then return end
-        value = v; self.Value = v
-        fill.Size = UDim2.new((v - min) / (max - min), 0, 1, 0)
-        valLabel.Text = tostring(v) .. (opts.Suffix or "")
-        if opts.Callback then pcall(opts.Callback, v) end
-        for _, cb in ipairs(self._onChanged) do pcall(cb, v) end
-    end
-    function obj:OnChanged(cb) table.insert(self._onChanged, cb); return self end
-    local dragging = false
-    track.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true end end)
-    UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
-    UserInputService.InputChanged:Connect(function(i)
-        if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
-            local pos = UserInputService:GetMouseLocation().X
-            local ax = track.AbsolutePosition.X; local aw = track.AbsoluteSize.X
-            local alpha = math.clamp((pos - ax) / aw, 0, 1)
-            obj:SetValue(min + (max - min) * alpha)
-        end
-    end)
-    Library.Options[idx] = obj
-    return obj
-end
-
--- Dropdown (simples)
-function Groupbox:AddDropdown(idx, opts)
-    opts = opts or {}
-    local frame = ElementFrame(self.Body); frame.Size = UDim2.new(1, 0, 0, 46)
-    Make("TextLabel", { Parent = frame, Text = opts.Text or "Dropdown", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Enum.TextXAlignment.Left })
-    local box = Make("TextButton", { Parent = frame, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 22), Text = "", BackgroundColor3 = Library.Scheme.Main, BorderSizePixel = 0, AutoButtonColor = false })
-    Corner(box); Stroke(box)
-    local valueLabel = Make("TextLabel", { Parent = box, Text = tostring(opts.Default or ""), Font = Library.Scheme.Font, TextSize = 12, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(1, -30, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
-    local obj = { Value = opts.Default, _onChanged = {} }
-    local list
-    box.MouseButton1Click:Connect(function()
-        if list then list:Destroy(); list = nil; return end
-        list = Make("Frame", { Parent = frame, Size = UDim2.new(1, 0, 0, math.min(#opts.Values, 8) * 22), Position = UDim2.new(0, 0, 0, 46), BackgroundColor3 = Library.Scheme.Main, BorderSizePixel = 0, ZIndex = 10 })
-        Corner(list); Stroke(list)
-        local scroll = Make("ScrollingFrame", { Parent = list, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ScrollBarThickness = 2, CanvasSize = UDim2.new(0, 0, 0, #opts.Values * 22) })
-        Make("UIListLayout", { Parent = scroll, SortOrder = Enum.SortOrder.LayoutOrder })
-        for _, val in ipairs(opts.Values) do
-            local item = Make("TextButton", { Parent = scroll, Size = UDim2.new(1, 0, 0, 22), Text = tostring(val), Font = Library.Scheme.Font, TextSize = 12, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = #scroll:GetChildren() })
-            item.MouseButton1Click:Connect(function()
-                obj.Value = val; valueLabel.Text = tostring(val); list:Destroy(); list = nil
-                if opts.Callback then pcall(opts.Callback, val) end
-                for _, cb in ipairs(obj._onChanged) do pcall(cb, val) end
-            end)
-        end
-    end)
-    function obj:SetValue(v) self.Value = v; valueLabel.Text = tostring(v); if opts.Callback then pcall(opts.Callback, v) end end
-    function obj:OnChanged(cb) table.insert(self._onChanged, cb); return self end
-    Library.Options[idx] = obj
-    return obj
-end
-
--- Button
-function Groupbox:AddButton(opts)
-    opts = opts or {}
-    local frame = ElementFrame(self.Body); frame.Size = UDim2.new(1, 0, 0, 32)
-    local btn = Make("TextButton", { Parent = frame, Size = UDim2.new(1, 0, 1, 0), Text = opts.Text or "Button", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundColor3 = Library.Scheme.Main, AutoButtonColor = false, BorderSizePixel = 0 })
-    Corner(btn); Stroke(btn)
-    btn.MouseButton1Click:Connect(function() if opts.Func then pcall(opts.Func) end end)
-    return btn
-end
-
--- Label
-function Groupbox:AddLabel(text, wrap)
-    local frame = ElementFrame(self.Body); frame.Size = UDim2.new(1, 0, 0, 0); frame.AutomaticSize = Enum.AutomaticSize.Y
-    local lbl = Make("TextLabel", { Parent = frame, Text = text or "", Font = Library.Scheme.Font, TextSize = 13, TextColor3 = Library.Scheme.Text, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = wrap or false, TextXAlignment = Enum.TextXAlignment.Left })
-    return lbl
-end
-
--- Divider
-function Groupbox:AddDivider()
-    return Make("Frame", { Parent = self.Body, Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Library.Scheme.Border, BorderSizePixel = 0, LayoutOrder = #self.Body:GetChildren() })
-end
-
--- Unload
-function Library:OnUnload(cb) table.insert(self._unloadCallbacks, cb) end
-function Library:Unload()
-    if self.Unloaded then return end
-    self.Unloaded = true
-    for _, cb in ipairs(self._unloadCallbacks) do pcall(cb) end
-    if self._gui then self._gui:Destroy() end
-    if NotifyContainer then NotifyContainer:Destroy() end
-end
-
-return Library
+Library:OnUnload(function() print("[Teste] Library descarregada.") end)
