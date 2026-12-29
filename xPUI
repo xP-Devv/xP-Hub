@@ -60,7 +60,7 @@ local LocalPlayer      = Players.LocalPlayer
 
 local Library = {}
 Library.Name                  = "xP UI Library"
-Library.Version               = "1.0.0"
+Library.Version               = "1.0.1"
 Library.Unloaded              = false
 Library.CornerRadius          = 6
 Library.NotifySide            = "Right"
@@ -813,6 +813,17 @@ function CreateSlider(container, order, idx, info)
         BorderSizePixel = 0,
     })
     AddCorner(Fill, 4)
+    local Thumb = Create("Frame", {
+        Parent = Track,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0, 0, 0.5, 0),
+        Size = UDim2.new(0, 4, 1, 4),
+        BackgroundColor3 = Scheme.FontColor,
+        BorderSizePixel = 0,
+        ZIndex = 3,
+    })
+    AddCorner(Thumb, 2)
+    AddStroke(Thumb, Scheme.OutlineColor, 1, 0.2)
 
     local function FormatValue(v)
         if type(Fmt) == "function" then
@@ -848,6 +859,7 @@ function CreateSlider(container, order, idx, info)
         S.Value = v
         local pct = (Max == Min) and 0 or (v - Min) / (Max - Min)
         Fill.Size = UDim2.new(pct, 0, 1, 0)
+        Thumb.Position = UDim2.new(pct, 0, 0.5, 0)
         ValueLabel.Text = Display()
         if changed and not noCallback then
             SafeCall(S.Callback, v)
@@ -2048,6 +2060,7 @@ local function CreateGroupbox(Tab, side, name, icon)
     })
     AddCorner(Box, 5)
     AddStroke(Box, Scheme.OutlineColor, 1, 0)
+    Create("UIListLayout", { Parent = Box }) -- empilha Head + Container (sem isso eles colidem)
 
     local Head = Create("Frame", {
         Parent = Box,
@@ -2093,13 +2106,13 @@ local function CreateGroupbox(Tab, side, name, icon)
         AutomaticSize = AutoY,
         BackgroundTransparency = 1,
     })
-    Create("UIListLayout", { Parent = Container, Padding = UDim.new(0, 4) })
+    Create("UIListLayout", { Parent = Container, Padding = UDim.new(0, 6) })
     Create("UIPadding", {
         Parent = Container,
-        PaddingLeft = UDim.new(0, 8),
-        PaddingRight = UDim.new(0, 8),
-        PaddingTop = UDim.new(0, 6),
-        PaddingBottom = UDim.new(0, 8),
+        PaddingLeft = UDim.new(0, 10),
+        PaddingRight = UDim.new(0, 10),
+        PaddingTop = UDim.new(0, 8),
+        PaddingBottom = UDim.new(0, 10),
     })
 
     local Groupbox = { Type = "Groupbox", Name = name, Box = Box, Container = Container }
@@ -2160,6 +2173,14 @@ local function CreateTabbox(Tab, side)
             PaddingLeft = UDim.new(0, 8),
             PaddingRight = UDim.new(0, 8),
         })
+        local SubUnderline = Create("Frame", {
+            Parent = Btn,
+            Position = UDim2.new(0.1, 0, 1, -1),
+            Size = UDim2.new(0.8, 0, 0, 2),
+            BackgroundColor3 = Scheme.AccentColor,
+            BorderSizePixel = 0,
+            Visible = false,
+        })
 
         local Container = Create("Frame", {
             Parent = Page,
@@ -2167,24 +2188,26 @@ local function CreateTabbox(Tab, side)
             AutomaticSize = AutoY,
             BackgroundTransparency = 1,
         })
-        Create("UIListLayout", { Parent = Container, Padding = UDim.new(0, 4) })
+        Create("UIListLayout", { Parent = Container, Padding = UDim.new(0, 6) })
         Create("UIPadding", {
             Parent = Container,
-            PaddingLeft = UDim.new(0, 8),
-            PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 6),
-            PaddingBottom = UDim.new(0, 8),
+            PaddingLeft = UDim.new(0, 10),
+            PaddingRight = UDim.new(0, 10),
+            PaddingTop = UDim.new(0, 8),
+            PaddingBottom = UDim.new(0, 10),
         })
 
-        local PageObj = { Type = "TabboxTab", Name = name, Frame = Page, Btn = Btn }
+        local PageObj = { Type = "TabboxTab", Name = name, Frame = Page, Btn = Btn, _underline = SubUnderline }
         Btn.MouseButton1Click:Connect(function()
             for _, pg in ipairs(Tabbox.Pages) do
                 local active = (pg == PageObj)
                 pg.Frame.Visible = active
                 pg.Btn.TextTransparency = active and 0 or 0.45
+                if pg._underline then pg._underline.Visible = active end
             end
         end)
         Page.Visible = (#Tabbox.Pages == 0)
+        SubUnderline.Visible = Page.Visible
         table.insert(Tabbox.Pages, PageObj)
         AttachElements(PageObj, Container)
         return PageObj
@@ -2202,7 +2225,8 @@ function Library:CreateWindow(config)
     local Size = config.Size or UDim2.new(0, 600, 0, 430)
     local Position
     if config.Center == true then
-        Position = UDim2.new(0.5, -Size.X.Offset / 2, 0.5, -Size.Y.Offset / 2)
+        -- centro via AnchorPoint: a altura dinamica nao desloca a janela
+        Position = UDim2.new(0.5, 0, 0.5, 0)
     else
         Position = config.Position or UDim2.new(0, 30, 0, 80)
     end
@@ -2218,6 +2242,9 @@ function Library:CreateWindow(config)
     })
     AddCorner(Frame, 8)
     AddStroke(Frame, Scheme.OutlineColor, 1, 0)
+    if config.Center == true then
+        Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+    end
     Window.Frame = Frame
 
     -- titlebar (arrastavel)
@@ -2318,6 +2345,27 @@ function Library:CreateWindow(config)
     })
     Window.Content = Content
 
+    -- altura auto-ajustavel ao conteudo (mata o espaco morto embaixo)
+    local minHeight = math.max(330, Size.Y.Offset)
+    local userResized = false
+    local function UpdateWindowHeight()
+        if userResized or Library.Unloaded then return end
+        local canvas = Content.AbsoluteCanvasSize.Y
+        if canvas <= 0 then return end
+        local maxH = 700
+        pcall(function()
+            local cam = workspace.CurrentCamera
+            if cam and cam.ViewportSize.Y > 200 then
+                maxH = cam.ViewportSize.Y - 100
+            end
+        end)
+        local target = math.clamp(canvas + 96, minHeight, math.max(minHeight, maxH))
+        if math.abs(Frame.Size.Y.Offset - target) > 2 then
+            Frame.Size = UDim2.new(Frame.Size.X.Scale, Frame.Size.X.Offset, 0, target)
+        end
+    end
+    Content:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(UpdateWindowHeight)
+
     -- barra inferior (tooltip, estilo Linoria)
     local BottomBar = Create("Frame", {
         Parent = Frame,
@@ -2346,8 +2394,9 @@ function Library:CreateWindow(config)
         local Grip = Create("TextButton", {
             Parent = Frame,
             AnchorPoint = Vector2.new(1, 1),
-            Position = UDim2.new(1, -4, 1, -4),
+            Position = UDim2.new(1, -8, 1, -8),
             Size = UDim2.new(0, 18, 0, 18),
+            ZIndex = 4,
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
@@ -2374,6 +2423,7 @@ function Library:CreateWindow(config)
         Grip.InputBegan:Connect(function(input)
             if input.UserInputType == MouseBtn1 or input.UserInputType == TouchType then
                 resizing = true
+                userResized = true
                 startInput = input.Position
                 startSize = Frame.Size
                 input.Changed:Connect(function()
@@ -2414,8 +2464,8 @@ function Library:CreateWindow(config)
         })
         local Underline = Create("Frame", {
             Parent = TabButton,
-            Position = UDim2.new(0.15, 0, 1, -2),
-            Size = UDim2.new(0.7, 0, 0, 2),
+            Position = UDim2.new(0.1, 0, 1, -1),
+            Size = UDim2.new(0.8, 0, 0, 2),
             BackgroundColor3 = Scheme.AccentColor,
             BorderSizePixel = 0,
             Visible = false,
