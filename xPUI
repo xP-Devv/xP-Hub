@@ -711,7 +711,7 @@ function CreateToggle(container, order, idx, info)
 
     AttachTooltip(Row, function()
         if Toggle._disabled then return info.DisabledTooltip or info.Tooltip end
-        return info.Tooltip
+        return info.ToolTip or info.Tooltip
     end)
 
     UpdateVisual()
@@ -860,7 +860,7 @@ function CreateSlider(container, order, idx, info)
 
     AttachTooltip(Row, function()
         if S._disabled then return info.DisabledTooltip or info.Tooltip end
-        return info.Tooltip
+        return info.ToolTip or info.Tooltip
     end)
 
     S.Value = nil
@@ -976,7 +976,7 @@ function CreateInput(container, order, idx, info)
 
     AttachTooltip(Row, function()
         if I._disabled then return info.DisabledTooltip or info.Tooltip end
-        return info.Tooltip
+        return info.ToolTip or info.Tooltip
     end)
 
     Register(Library.Options, idx, I)
@@ -1111,7 +1111,7 @@ function CreateButton(container, order, info)
         end)
         AttachTooltip(Btn, function()
             if Button._disabled then return info.DisabledTooltip or info.Tooltip end
-            return info.Tooltip
+            return info.ToolTip or info.Tooltip
         end)
         table.insert(Button._buttons, Btn)
         local n = #Button._buttons
@@ -1411,8 +1411,8 @@ function CreateDropdown(container, order, idx, info)
         D.Value = {}
         local def = info.Default
         if type(def) == "table" then
-            for k in pairs(def) do
-                D.Value[tostring(k)] = true
+            for _, v in pairs(def) do
+                D.Value[tostring(v)] = true
             end
         elseif type(def) == "string" then
             D.Value[def] = true
@@ -1477,8 +1477,8 @@ function CreateDropdown(container, order, idx, info)
         if D._multi then
             D.Value = {}
             if type(v) == "table" then
-                for k in pairs(v) do
-                    D.Value[tostring(k)] = true
+                for _, sel in pairs(v) do
+                    D.Value[tostring(sel)] = true
                 end
             elseif type(v) == "string" then
                 D.Value[v] = true
@@ -1508,7 +1508,7 @@ function CreateDropdown(container, order, idx, info)
 
     AttachTooltip(Row, function()
         if D._disabled then return info.DisabledTooltip or info.Tooltip end
-        return info.Tooltip
+        return info.ToolTip or info.Tooltip
     end)
 
     if D._special == "Player" then
@@ -1950,7 +1950,7 @@ function CreateColorPicker(container, order, idx, info, attach)
     if Row then
         AttachTooltip(Row, function()
             if C.Disabled then return info.DisabledTooltip or info.Tooltip end
-            return info.Tooltip
+            return info.ToolTip or info.Tooltip
         end)
     end
 
@@ -2027,6 +2027,9 @@ local function AttachElements(holder, containerFrame)
     end
     function holder:AddKeyPicker(idx, info)
         return CreateKeyPicker(containerFrame, order, idx, info)
+    end
+    function holder:AddColorPicker(idx, info)
+        return CreateColorPicker(containerFrame, order, idx, info)
     end
     function holder:AddKeyBox(callback)
         return CreateKeyBox(containerFrame, order, callback)
